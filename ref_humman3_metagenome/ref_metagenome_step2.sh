@@ -49,20 +49,31 @@ python /data3/Group7/wangjiaxuan/script/merge_table_v2.py \
 
 #----------<end>----------------
 
-/data3/Group7/wangjiaxuan/biosoft/miniconda3/envs/meta/bin/humann_rename_table \
---input 3.Result_Sum/all.sample_genefamilies.tsv \
---output 3.Result_Sum/all.sample_kegg-pathway.tsv \
---names kegg-pathway
+#----------<end>----------------
+# ---- 1. KO：UniRef90 → KEGG Ortholog（这才是真正的 KO 丰度）----
+/data3/Group7/wangjiaxuan/biosoft/miniconda3/envs/meta/bin/humann_regroup_table \
+  --input  3.Result_Sum/all.sample_genefamilies_cpm.tsv \
+  --groups uniref90_ko \
+  --output 3.Result_Sum/all.sample_KO_cpms.tsv
 
+# 可选：给 KO 加可读名
 /data3/Group7/wangjiaxuan/biosoft/miniconda3/envs/meta/bin/humann_rename_table \
---input 3.Result_Sum/all.sample_genefamilies_cpm.tsv \
---output 3.Result_Sum/all.sample_eggnog_cpms.tsv \
---names eggnog
+  --input  3.Result_Sum/all.sample_KO_cpms.tsv \
+  --output 3.Result_Sum/all.sample_KO_cpms_named.tsv \
+  --names  kegg-orthology
 
-humann_rename_table \
---input 3.Result_Sum/all.sample_genefamilies_cpm.tsv \
---output 3.Result_Sum/all.sample_KO_cpms.tsv \
---names kegg-pathway
+# ---- 2. eggNOG：同样用 regroup，不是 rename ----
+/data3/Group7/wangjiaxuan/biosoft/miniconda3/envs/meta/bin/humann_regroup_table \
+  --input  3.Result_Sum/all.sample_genefamilies_cpm.tsv \
+  --groups uniref90_eggnog \
+  --output 3.Result_Sum/all.sample_eggnog_cpms.tsv
+
+# ---- 3. KEGG pathway：先从 KO 再 regroup 到通路（注意 group 名）----
+# /data3/Group7/wangjiaxuan/biosoft/miniconda3/envs/meta/bin/humann_regroup_table \
+#  --input  3.Result_Sum/all.sample_KO_cpms.tsv \
+#  --groups ko_kegg-pathway \
+#  --output 3.Result_Sum/all.sample_kegg-pathway.tsv
+
 
 # Go注释
 
